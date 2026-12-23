@@ -1,0 +1,6 @@
+$ uv run python code/main.py -c results/newTask/scene6_config_youBot.json -o results/newTask/scene6.csv -p results/newTask/scene6
+Output file results/newTask/scene6.csv already exists. Overwriting...
+Trajectory saved to results/newTask/scene6.csv
+Final error: [ 0.001307  0.000206  0.000423  0.000684 -0.001135 -0.001098]
+Error plot saved to results/newTask/scene6_error.png
+Trajectory plot saved to results/newTask/scene6_trajectory.png

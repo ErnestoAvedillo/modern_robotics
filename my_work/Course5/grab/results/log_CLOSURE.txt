@@ -1,0 +1,18 @@
+Grabbing points_CLOSURE.csv
+Parsing CSV file...
+List of points and directions:
+X=0.0, Y=0.0, alfa=90.0
+X=5.0, Y=0.0, alfa=90.0
+X=5.0, Y=6.0, alfa=180.0
+X=-3.0, Y=8.0, alfa=345.0
+Matrix A:
+[[ 0.00000000e+00  5.00000000e+00  6.00000000e+00 -6.95094948e+00]
+ [ 6.12323400e-17  6.12323400e-17 -1.00000000e+00  9.65925826e-01]
+ [ 1.00000000e+00  1.00000000e+00  1.22464680e-16 -2.58819045e-01]]
+Matrix B:
+[0. 0. 0.]
+linprog message: Optimization terminated successfully. (HiGHS Status 7: Optimal)
+Rank of the wrench matrix: 3
+Result: FORM CLOSURE
+Force magnitude at each contact: [ 1.          8.33012702 34.82050808 36.0488426 ]
+Figure saved to ../results/CLOSURE.png

@@ -1,0 +1,17 @@
+[project]
+name = "tests"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "modern-robotics>=1.1.1",
+    "pandas>=3.0.3",
+    "pydantic>=2.14.4",
+    "tdqm>=0.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

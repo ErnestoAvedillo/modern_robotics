@@ -1,0 +1,4 @@
+Grabbing exercise1/stand.csv and exercise1/stand_geometry.csv
+The assembly can remain standing
+Force magnitude at each contact: [ 1.72222222 -1.11111111  2.5         2.5         7.77777778 -1.38888889
+  0.55555556 -0.55555556]

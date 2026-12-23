@@ -1,0 +1,2 @@
+Grabbing exercise2/colapsing.csv and exercise2/geometry.csv
+The assembly will collapse

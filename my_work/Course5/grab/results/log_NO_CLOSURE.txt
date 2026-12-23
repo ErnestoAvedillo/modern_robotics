@@ -1,0 +1,17 @@
+Grabbing points_NO_CLOSURE.csv
+Parsing CSV file...
+List of points and directions:
+X=0.0, Y=0.0, alfa=90.0
+X=5.0, Y=0.0, alfa=90.0
+X=5.0, Y=6.0, alfa=180.0
+X=-3.0, Y=8.0, alfa=300.0
+Matrix A:
+[[ 0.00000000e+00  5.00000000e+00  6.00000000e+00 -1.40192379e+00]
+ [ 6.12323400e-17  6.12323400e-17 -1.00000000e+00  5.00000000e-01]
+ [ 1.00000000e+00  1.00000000e+00  1.22464680e-16 -8.66025404e-01]]
+Matrix B:
+[0. 0. 0.]
+linprog message: The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)
+Rank of the wrench matrix: 3
+Result: NOT FORM CLOSURE
+Figure saved to ../results/NO_CLOSURE.png

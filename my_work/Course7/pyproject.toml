@@ -1,0 +1,15 @@
+[project]
+name = "robotics"
+version = "0.1.0"
+description = "Test the Course6 robotic bot"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "modern-robotics>=1.1.1",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = []
