@@ -6,3 +6,4 @@ CLAUDE.md
 .cache/
 __pycache__/
 Modern Robotics.pdf
+.venv/
