@@ -1,6 +1,0 @@
-$ uv run python code/main.py -c results/overshoot/scene6_config_youBot.json -o results/overshoot/scene6.csv -p results/overshoot/scene6
-Output file results/overshoot/scene6.csv already exists. Overwriting...
-Trajectory saved to results/overshoot/scene6.csv
-Final error: [-0.0e+00 -0.0e+00 -0.0e+00  0.0e+00  0.0e+00 -1.7e-05]
-Error plot saved to results/overshoot/scene6_error.png
-Trajectory plot saved to results/overshoot/scene6_trajectory.png

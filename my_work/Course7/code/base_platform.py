@@ -1,9 +1,51 @@
 """ class with the characteristics of the platform"""
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import (BaseModel,
+                      ConfigDict,
+                      Field,
+                      field_validator,
+                      model_validator)
 import numpy as np
 from constants import MIN_ROTATIONAL_VELOCITY, DELTA_TIME
 
-NUM_WHEELS = 4
+
+class Wheel(BaseModel):
+    """One wheel of the platform. All values in SI units.
+
+    Attributes:
+        x, y: Position of the wheel centre in the chassis frame {b}, in m.
+        radius: Radius of the wheel, in m.
+        beta: Angle from the x axis of {b} to the driving direction, in rad.
+        gamma: Angle of the rollers, in rad. 0 for an omniwheel, +-pi/4 for
+            a mecanum wheel.
+        max_speed: Maximum speed, in rad/s. Default: no limit.
+    """
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    x: float
+    y: float
+    radius: float
+    beta: float = 0
+    gamma: float = 0
+    max_speed: float = np.inf
+    speed: float = 0
+    angle: float = 0
+    delta_time: float = DELTA_TIME
+    inertia: np.ndarray = Field(default_factory=lambda: np.zeros((3, 3)))
+
+    def get_H_row(self):
+        chassis_to_wheel = np.array([[-self.y, 1, 0],
+                                     [self.x, 0, 1]])
+        c = np.cos(self.beta)
+        s = np.sin(self.beta)
+        R_transposed = np.array([[c, s],
+                                 [-s, c]])
+        rollers = np.array([1, np.tan(self.gamma)]) / self.radius
+        return rollers @ R_transposed @ chassis_to_wheel
+
+    def set_speed(self, speed: float):
+        self.speed = np.clip(speed, -self.max_speed, self.max_speed)
+
+    def update_angle(self):
+        self.angle += self.speed * self.delta_time
 
 
 class Position(BaseModel):
@@ -34,43 +76,76 @@ class Position(BaseModel):
 
 class BasePlatform(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
-    wheel_diameter: float
-    platform_length: float
-    platform_width: float
+    wheels: list[Wheel]
     platform_height: float
     position: Position
     delta_position: Position = Position()
     velocity: Position = Position()
-    wheel_velocity: np.ndarray = np.zeros(NUM_WHEELS)
-    wheel_angle: np.ndarray = np.zeros(NUM_WHEELS)
     delta_time: float = DELTA_TIME
-    max_wheel_speed: float = 10
+    G: np.ndarray = Field(default_factory=lambda: np.zeros((6, 6)))
 
-    @field_validator("wheel_diameter",
-                     "platform_length",
-                     "platform_width",
-                     "platform_height",
-                     mode="before")
-    def validate_dimensions(cls, v):
+    @model_validator(mode="before")
+    @classmethod
+    def convert_input(cls, data):
+        """Accepts wheels (SI units), or wheel_diameter, platform_length,
+        platform_width and max_wheel_speed (rpm)"""
+        old_keys = {"wheel_diameter", "platform_length", "platform_width"}
+        has_old = any(key in data for key in old_keys)
+        if ("wheels" in data) == has_old:
+            raise ValueError("Give either wheels, or wheel_diameter,"
+                             " platform_length and platform_width")
+        if not has_old:
+            return data
+        for key in old_keys:
+            if not isinstance(data.get(key), (int, float)):
+                raise ValueError(f"{key} must be numeric")
+
+        data = dict(data)
+        max_speed = 10      # rad/s
+        if "max_wheel_speed" in data:
+            rpm = data.pop("max_wheel_speed")
+            if not isinstance(rpm, (int, float)):
+                raise ValueError("Max wheel speed must be numeric")
+            max_speed = rpm * 2 * np.pi / 60
+        data["wheels"] = cls.make_mecanum_wheels(data.pop("wheel_diameter"),
+                                                 data.pop("platform_length"),
+                                                 data.pop("platform_width"),
+                                                 max_speed)
+        return data
+
+    @staticmethod
+    def make_mecanum_wheels(diameter, length, width, max_speed):
+        """Four mecanum wheels in a rectangle: front left, front right,
+        rear right, rear left"""
+        x = length / 2
+        y = width / 2
+        g = np.pi / 4
+        return [Wheel(x=wheel_x, y=wheel_y, gamma=gamma,
+                      radius=diameter / 2, max_speed=max_speed)
+                for wheel_x, wheel_y, gamma in [(x, y, -g), (x, -y, g),
+                                                (-x, -y, -g), (-x, y, g)]]
+
+    @field_validator("platform_height", mode="before")
+    def validate_height(cls, v):
         if not isinstance(v, (int, float)):
-            raise ValueError("Platform dimensions must be numeric")
+            raise ValueError("Platform height must be numeric")
         return v
 
-    @field_validator("max_wheel_speed", mode="before")
-    def validate_max_wheel_speed(cls, v):
-        if not isinstance(v, (int, float)):
-            raise ValueError("Max wheel speed must be numeric")
-        rad = v * 360 / 60  # Convert rpm to degrees per second
-        return np.radians(rad)
+    @property
+    def wheel_velocity(self):
+        """Speed of every wheel, in rad/s"""
+        return np.array([wheel.speed for wheel in self.wheels])
+
+    @property
+    def wheel_angle(self):
+        """Angle of every wheel, in rad"""
+        return np.array([wheel.angle for wheel in self.wheels])
+
+    def get_H(self):
+        return np.array([wheel.get_H_row() for wheel in self.wheels])
 
     def get_F(self):
-        """obtains the Vb array to calculate the odometry of the platform"""
-        r = self.wheel_diameter / 2
-        a = 1/(self.platform_length / 2 + self.platform_width / 2)
-        F_array = [[-a, a, a, -a],
-                   [1, 1, 1, 1],
-                   [-1, 1, -1, 1]]
-        return r / 4 * np.array(F_array)
+        return np.linalg.pinv(self.get_H())
 
     def get_Tsb(self, position: Position):
         """Returns the homogeneous transformation matrix
@@ -153,10 +228,18 @@ class BasePlatform(BaseModel):
         returns:
             wheel_velocity: Clipped wheel velocity
         """
-        self.wheel_velocity = np.clip(wheel_velocity,
-                                      -self.max_wheel_speed,
-                                      self.max_wheel_speed)
-        return self.wheel_velocity
+        for wheel, speed in zip(self.wheels, wheel_velocity, strict=True):
+            wheel.set_speed(speed)
+
+    def get_wheel_velocity(self):
+        """Returns the current wheel velocity
+
+        parameters:
+            None
+        returns:
+            wheel_velocity: Current wheel velocity as a numpy array
+        """
+        return np.array([wheel.speed for wheel in self.wheels])
 
     def update_velocity(self):
         """Updates the platform's velocity based on the current wheel velocity
@@ -166,7 +249,7 @@ class BasePlatform(BaseModel):
         returns:
             velocity: Updated velocity object
         """
-        v = self.get_F() @ self.wheel_velocity
+        v = self.get_F() @ self.get_wheel_velocity()
         self.velocity.set(v)
         return self.velocity
 
@@ -180,7 +263,7 @@ class BasePlatform(BaseModel):
         """
         u = np.linalg.pinv(self.get_F()) @ self.velocity.as_vector()
         self.set_wheel_velocity(u)
-        return self.wheel_velocity
+        return self.get_wheel_velocity()
 
     def update_wheel_angle(self):
         """Updates the wheel angle based on the current wheel velocity
@@ -190,8 +273,34 @@ class BasePlatform(BaseModel):
         returns:
             wheel_angle: Updated wheel angle
         """
-        self.wheel_angle += self.delta_time * self.wheel_velocity
-        return self.wheel_angle
+        for wheel, speed in zip(self.wheels,
+                                self.get_wheel_velocity(),
+                                strict=True):
+            wheel.update_angle()
+        return self.get_wheel_angle()
+
+    def get_wheel_angle(self):
+        """Returns the current wheel angle
+
+        parameters:
+            None
+        returns:
+            wheel_angle: Current wheel angle as a numpy array
+        """
+        return np.array([wheel.angle for wheel in self.wheels])
+
+    def get_wheel_torques(self, chassis_force):
+        """Calculates the torque of each wheel needed to push the chassis.
+        The friction and the inertia of the turning wheels are not included.
+
+        parameters:
+            chassis_force: (Mz, Fx, Fy), torque about z (N m) and force (N),
+                seen from the chassis frame {b}
+        returns:
+            one value per wheel, in N m, in the order of the columns of F
+        """
+        F = self.get_F()
+        return F.T @ chassis_force
 
     def get_twist(self):
         """Returns the twist of the platform based on its velocity
@@ -213,7 +322,7 @@ class BasePlatform(BaseModel):
             F6: 6x4 numpy array representing the mapping from wheel velocities
             to platform twist
         """
-        zeros = np.zeros(NUM_WHEELS)
+        zeros = np.zeros(len(self.wheels))
         mat_F = self.get_F()
         F6 = np.vstack((zeros,
                         zeros,

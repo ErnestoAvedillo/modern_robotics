@@ -1,0 +1,114 @@
+{
+    "robot": {
+        "_comment": "Paths are relative to the folder of this file. tool_offset: end-effector frame {e} seen from ee_link, in metres",
+        "xacro_path": "../description/robots/youbot.urdf.xacro",
+        "package_name": "youbot_description",
+        "package_path": "../description",
+        "base_link": "base_link",
+        "ee_link": "gripper_palm_link",
+        "tool_offset": {
+            "x": 0,
+            "y": 0,
+            "z": 0.0876
+        },
+        "_comment2": "Same order as the columns of F: front left, front right, rear right, rear left",
+        "wheel_joints": [
+            "wheel_joint_fl",
+            "wheel_joint_fr",
+            "wheel_joint_br",
+            "wheel_joint_bl"
+        ],
+        "roller_angles": [-45, 45, -45, 45]
+    },
+    "bot":{
+        "platform": {
+            "position": {
+                "_comment": "theta value is in degrees and will be converted to radians",
+                "theta": -30,
+                "x": -0.5,
+                "y": 0
+            }
+        },
+        "arm": {
+            "_comment": "initial joint angles, in degrees",
+            "list_segments": [
+                {"theta": 170},
+                {"theta": 65},
+                {"theta": -134.5},
+                {"theta": 192.5},
+                {"theta": 167.5}
+            ]
+        },
+        "gripper": "OPEN"
+    },
+    "Kp": 2.0,
+    "Ki": 0.5,
+    "trajectory": {
+        "initial_reference": null,
+        "pick_and_place": {
+            "_comment1": "Weight for the CCBE algorithm in kgr",
+            "cube_mass": 0.125,
+            "cube_size": 0.05,
+            "cube_initial": {
+                "_comment": "Cube initial pose relative to the world frame {s}. Angles in degrees",
+                "position": {
+                    "x": 1,
+                    "y": 0,
+                    "z": 0.025
+                    },
+                "orientation": {
+                    "_comment": "Values are in degrees and will be converted to radians",
+                    "Rx": 0,
+                    "Ry": 0,
+                    "Rz": 0
+                    }
+                },
+            "cube_final": {
+                "_comment": "Cube final pose relative to the world frame {s}. Angles in degrees",
+                "position": {
+                    "x": 0,
+                    "y": -1,
+                    "z": 0.025
+                    },
+                "orientation": {
+                    "_comment": "Values are in degrees and will be converted to radians",
+                    "Rx": 0,
+                    "Ry": 0,
+                    "Rz": -90
+                    }
+                },
+            "T_ce_grasp": {
+                "_comment": "Gripper pose relative to the CUBE frame {c}, not the world. Angles in degrees",
+                "position": {
+                    "x": 0,
+                    "y": 0,
+                    "z": -0.025
+                    },
+                "orientation": {
+                    "_comment": "Values are in degrees and will be converted to radians",
+                    "Rx": 0,
+                    "Ry": 135,
+                    "Rz": 0
+                    }
+                },
+            "T_ce_stand_off": {
+                "_comment": "Gripper pose relative to the CUBE frame {c}, not the world. Angles in degrees",
+                "position": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0.075
+                    },
+                "orientation": {
+                    "_comment": "Values are in degrees and will be converted to radians",
+                    "Rx": 0,
+                    "Ry": 135,
+                    "Rz": 0
+                    }
+                },
+            "approach_duration": 5,
+            "transfer_duration": 8,
+            "vertical_duration": 1.5,
+            "gripper_duration": 0.63
+        }
+    }
+}   

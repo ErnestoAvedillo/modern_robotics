@@ -2,7 +2,7 @@
 <robot xmlns:sensor="http://playerstage.sourceforge.net/gazebo/xmlschema/#sensor"
        xmlns:controller="http://playerstage.sourceforge.net/gazebo/xmlschema/#controller"
        xmlns:interface="http://playerstage.sourceforge.net/gazebo/xmlschema/#interface"
-       xmlns:xacro="http://ros.org/wiki/xacro">
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
 
 	<xacro:include filename="$(find youbot_description)/urdf/youbot_gripper/gripper.gazebo.xacro" />
 	<xacro:include filename="$(find youbot_description)/urdf/youbot_gripper/gripper.transmission.xacro" />
@@ -12,7 +12,7 @@
 
 		<!-- joint between arm_7_link and sdh_palm_link -->
 		<joint name="${name}_palm_joint" type="fixed" >
-			<insert_block name="origin" />
+			<xacro:insert_block name="origin" />
 			<parent link="${parent}" />
 			<child link="${name}_palm_link" />
 		</joint>
@@ -21,7 +21,9 @@
 			<inertial>
 				<origin xyz="0 0 0" rpy="0 0 0"/>
 				<mass value="0.1"/>
-				<inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+				<!-- Original: 0.01 in ixx, iyy and izz (placeholder, far too large).
+				     Now: solid of uniform density with the shape of palm_convex.dae -->
+				<inertia ixx="8.19e-5" ixy="0" ixz="0" iyy="3.78e-5" iyz="0" izz="7.33e-5" />
 			</inertial>
 			
 			<visual>
@@ -58,7 +60,9 @@
 			<inertial>
 				<origin xyz="0 -0.001 0" rpy="0 0 0" />
 				<mass value="0.01"/>
-				<inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+				<!-- Original: 0.01 in ixx, iyy and izz (placeholder, far too large).
+				     Now: solid of uniform density with the shape of finger_convex.dae -->
+				<inertia ixx="1.80e-6" ixy="0" ixz="0" iyy="1.71e-6" iyz="-1.9e-7" izz="4.1e-7" />
 			</inertial>
 			
 			<visual>
@@ -92,7 +96,9 @@
 			<inertial>
 				<origin xyz="0.000 -0.001 0" rpy="0 0 0" />
 				<mass value="0.01"/>
-				<inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+				<!-- Original: 0.01 in ixx, iyy and izz (placeholder, far too large).
+				     Now: solid of uniform density with the shape of finger_convex.dae -->
+				<inertia ixx="1.80e-6" ixy="0" ixz="0" iyy="1.71e-6" iyz="-1.9e-7" izz="4.1e-7" />
 			</inertial>
 			
 			<visual>
